@@ -2,7 +2,10 @@ import { useRef, useState, type ChangeEvent, type DragEvent, type FormEvent, typ
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import axios from 'axios';
 import { quickRequestApi } from '../../services/api/quickRequestApi';
+import GuestProductAutocomplete from '../../components/orders/GuestProductAutocomplete';
+import type { PublicProductOption } from '../../services/api/productsApi';
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,9 +31,12 @@ import {
 
 type OrderItem = {
   id: number;
+  productId: string;
   description: string;
-  size: string;
-  brand: string;
+  itemCode: string;
+  uom: string;
+  taxCode: string;
+  allIncPrice: string;
   quantity: string;
 };
 
@@ -46,12 +52,25 @@ const inputClass =
 const labelClass = 'mb-2 block text-[13px] font-semibold tracking-[0.005em] text-[#3d4639]';
 
 function makeItem(id: number): OrderItem {
-  return { id, description: '', size: '', brand: '', quantity: '' };
+  return { id, productId: '', description: '', itemCode: '', uom: '', taxCode: '', allIncPrice: '', quantity: '' };
 }
 
 function formatFileSize(bytes: number) {
   if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
   return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function formatPrice(value: number | null | undefined) {
+  if (value == null || !Number.isFinite(value)) return '—';
+  return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function getItemTotalPrice(item: OrderItem): number | null {
+  const allIncPrice = item.allIncPrice.trim() === '' ? null : Number(item.allIncPrice);
+  const quantity = item.quantity.trim() === '' ? null : Number(item.quantity);
+  if (allIncPrice == null || quantity == null || !Number.isFinite(allIncPrice) || !Number.isFinite(quantity)) return null;
+  // All Inc Price remains the catalogue value. Only Total Price is calculated.
+  return allIncPrice * quantity;
 }
 
 function SectionHeading({
@@ -218,87 +237,137 @@ function AttachmentPanel({
   );
 }
 
-function ItemFields({
-  item,
-  index,
-  onChange,
-  onRemove,
-  canRemove,
-}: {
+function ItemFields({ item, index, onChange, onRemove, canRemove }: {
   item: OrderItem;
   index: number;
   onChange: (id: number, field: keyof Omit<OrderItem, 'id'>, value: string) => void;
   onRemove: (id: number) => void;
   canRemove: boolean;
 }) {
+  const handleProductSelect = (product: PublicProductOption) => {
+    onChange(item.id, 'productId', product.id);
+    onChange(item.id, 'description', product.name);
+    onChange(item.id, 'itemCode', product.sku);
+    onChange(item.id, 'uom', product.uom || '');
+    onChange(item.id, 'taxCode', product.taxCode || '');
+    onChange(item.id, 'allIncPrice', product.allIncPrice == null ? '' : String(product.allIncPrice));
+  };
+
+  const unitPrice = item.allIncPrice.trim() === '' ? null : Number(item.allIncPrice);
+  const quantity = item.quantity.trim() === '' ? null : Number(item.quantity);
+  const totalPrice = unitPrice != null && quantity != null && Number.isFinite(unitPrice) && Number.isFinite(quantity)
+    ? unitPrice * quantity
+    : null;
+  const readonlyClass = inputClass + ' bg-[#f3f4ef] text-[#66705f]';
+
   return (
-    <div className="rounded-xl border border-[#eae7df] bg-[#fffdfa] p-3 sm:p-4">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="rounded-xl border border-[#eae7df] bg-[#fffdfa] p-3">
+      <div className="mb-2 flex items-center justify-between">
         <span className="inline-flex items-center gap-2 text-[13px] font-bold text-[#454b43]">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#edf1e9] text-[12px] text-[#647454]">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          Item details
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#edf1e9] text-[12px] text-[#647454]">{String(index + 1).padStart(2, '0')}</span>
+          Order item
         </span>
-        {canRemove && (
-          <button
-            type="button"
-            onClick={() => onRemove(item.id)}
-            aria-label={'Remove item ' + (index + 1)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[12px] font-semibold text-[#96958b] transition hover:bg-[#f8eeea] hover:text-[#b9573d]"
-          >
-            <Trash2 size={13} />
-            Remove
-          </button>
-        )}
+        {canRemove && <button type="button" onClick={() => onRemove(item.id)} aria-label={'Remove item ' + (index + 1)} className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[12px] font-semibold text-[#96958b] transition hover:bg-[#f8eeea] hover:text-[#b9573d]"><Trash2 size={13} /> Remove</button>}
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="col-span-2 min-w-0 sm:col-span-2">
-          <label htmlFor={'description-' + item.id} className={labelClass}>Item description</label>
-          <input
-            id={'description-' + item.id}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="col-span-2 min-w-0">
+          <label className={labelClass}>Item description <span className="text-[#b9573d]">*</span></label>
+          <GuestProductAutocomplete
             value={item.description}
-            onChange={(event) => onChange(item.id, 'description', event.target.value)}
-            placeholder="e.g. Basmati rice, cooking oil..."
-            className={inputClass}
+            selectedProductId={item.productId}
+            onQueryChange={(value) => {
+              onChange(item.id, 'productId', '');
+              onChange(item.id, 'description', value);
+              onChange(item.id, 'itemCode', '');
+              onChange(item.id, 'uom', '');
+              onChange(item.id, 'taxCode', '');
+              onChange(item.id, 'allIncPrice', '');
+            }}
+            onSelect={handleProductSelect}
           />
         </div>
         <div className="min-w-0">
-          <label htmlFor={'size-' + item.id} className={labelClass}>Size</label>
-          <input
-            id={'size-' + item.id}
-            value={item.size}
-            onChange={(event) => onChange(item.id, 'size', event.target.value)}
-            placeholder="e.g. 5 kg"
-            className={inputClass}
-          />
+          <label htmlFor={'item-code-mobile-' + item.id} className={labelClass}>Item code</label>
+          <input id={'item-code-mobile-' + item.id} value={item.itemCode} readOnly placeholder="—" className={readonlyClass} />
         </div>
         <div className="min-w-0">
-          <label htmlFor={'brand-' + item.id} className={labelClass}>Brand</label>
-          <input
-            id={'brand-' + item.id}
-            value={item.brand}
-            onChange={(event) => onChange(item.id, 'brand', event.target.value)}
-            placeholder="Preferred brand"
-            className={inputClass}
-          />
+          <label htmlFor={'uom-mobile-' + item.id} className={labelClass}>UOM</label>
+          <input id={'uom-mobile-' + item.id} value={item.uom} readOnly placeholder="—" className={readonlyClass} />
         </div>
-        <div className="col-span-2 min-w-0 sm:col-span-1">
-          <label htmlFor={'quantity-' + item.id} className={labelClass}>Quantity</label>
-          <input
-            id={'quantity-' + item.id}
-            type="number"
-            min="1"
-            step="1"
-            inputMode="numeric"
-            value={item.quantity}
-            onChange={(event) => onChange(item.id, 'quantity', event.target.value)}
-            placeholder="Enter qty"
-            className={inputClass + ' no-number-spin'}
-          />
+        <div className="min-w-0">
+          <label htmlFor={'tax-mobile-' + item.id} className={labelClass}>Tax</label>
+          <input id={'tax-mobile-' + item.id} value={item.taxCode} readOnly placeholder="—" className={readonlyClass} />
+        </div>
+        <div className="min-w-0">
+          <label htmlFor={'all-inc-price-mobile-' + item.id} className={labelClass}>All Inc Price</label>
+          <input id={'all-inc-price-mobile-' + item.id} value={unitPrice == null ? '' : formatPrice(unitPrice)} readOnly placeholder="—" className={readonlyClass + ' text-right tabular-nums'} />
+        </div>
+        <div className="min-w-0">
+          <label htmlFor={'quantity-mobile-' + item.id} className={labelClass}>Qty <span className="text-[#b9573d]">*</span></label>
+          <input id={'quantity-mobile-' + item.id} type="number" min="1" max="999999" step="1" inputMode="numeric" value={item.quantity} onChange={(event) => onChange(item.id, 'quantity', event.target.value)} placeholder="Qty" className={inputClass + ' no-number-spin'} />
+        </div>
+        <div className="min-w-0">
+          <label htmlFor={'total-price-mobile-' + item.id} className={labelClass}>Total Price</label>
+          <input id={'total-price-mobile-' + item.id} value={totalPrice == null ? '' : formatPrice(totalPrice)} readOnly placeholder="—" className={readonlyClass + ' text-right font-semibold tabular-nums'} />
         </div>
       </div>
     </div>
+  );
+}
+
+function DesktopItemRow({ item, index, onChange, onRemove, canRemove }: {
+  item: OrderItem;
+  index: number;
+  onChange: (id: number, field: keyof Omit<OrderItem, 'id'>, value: string) => void;
+  onRemove: (id: number) => void;
+  canRemove: boolean;
+}) {
+  const unitPrice = item.allIncPrice.trim() === '' ? null : Number(item.allIncPrice);
+  const quantity = item.quantity.trim() === '' ? null : Number(item.quantity);
+  const totalPrice = unitPrice != null && quantity != null && Number.isFinite(unitPrice) && Number.isFinite(quantity)
+    ? unitPrice * quantity
+    : null;
+  const compactReadonly = 'h-9 w-full min-w-0 rounded-md border border-[#e6e3da] bg-[#f3f4ef] px-2 text-[12px] font-medium text-[#66705f] outline-none';
+  const compactInput = 'h-9 w-full min-w-0 rounded-md border border-[#e2dfd6] bg-[#fffdfa] px-2 text-[12px] font-medium text-[#252a24] outline-none transition placeholder:font-normal placeholder:text-[#92978c] focus:border-[#bd674d] focus:bg-white focus:ring-2 focus:ring-[#bd674d]/[0.09]';
+
+  return (
+    <tr className="h-[54px] align-middle hover:bg-[#fdfcf8]">
+      <td className="border border-[#dcd8ce] px-2 text-center text-[12px] font-semibold tabular-nums text-[#68735f]">{index + 1}</td>
+      <td className="border border-[#dcd8ce] px-2 py-1.5 text-center align-middle">
+        <GuestProductAutocomplete
+          compact
+          value={item.description}
+          selectedProductId={item.productId}
+          onQueryChange={(value) => {
+            onChange(item.id, 'productId', '');
+            onChange(item.id, 'description', value);
+            onChange(item.id, 'itemCode', '');
+            onChange(item.id, 'uom', '');
+            onChange(item.id, 'taxCode', '');
+            onChange(item.id, 'allIncPrice', '');
+          }}
+          onSelect={(product) => {
+            onChange(item.id, 'productId', product.id);
+            onChange(item.id, 'description', product.name);
+            onChange(item.id, 'itemCode', product.sku);
+            onChange(item.id, 'uom', product.uom || '');
+            onChange(item.id, 'taxCode', product.taxCode || '');
+            onChange(item.id, 'allIncPrice', product.allIncPrice == null ? '' : String(product.allIncPrice));
+          }}
+        />
+      </td>
+      <td className="border border-[#dcd8ce] px-1.5 py-1.5 text-center"><input aria-label={'Item code for row ' + (index + 1)} value={item.itemCode} readOnly placeholder="—" className={compactReadonly + ' text-center'} /></td>
+      <td className="border border-[#dcd8ce] px-1.5 py-1.5 text-center"><input aria-label={'UOM for row ' + (index + 1)} value={item.uom} readOnly placeholder="—" className={compactReadonly + ' text-center'} /></td>
+      <td className="border border-[#dcd8ce] px-1.5 py-1.5 text-center"><input aria-label={'Tax for row ' + (index + 1)} value={item.taxCode} readOnly placeholder="—" className={compactReadonly + ' text-center'} /></td>
+      <td className="border border-[#dcd8ce] px-1.5 py-1.5 text-center"><input aria-label={'All inclusive price for row ' + (index + 1)} value={unitPrice == null ? '' : formatPrice(unitPrice)} readOnly placeholder="—" className={compactReadonly + ' text-right tabular-nums'} /></td>
+      <td className="border border-[#dcd8ce] px-1.5 py-1.5 text-center"><input aria-label={'Quantity for row ' + (index + 1)} type="number" min="1" max="999999" step="1" inputMode="numeric" value={item.quantity} onChange={(event) => onChange(item.id, 'quantity', event.target.value)} placeholder="Qty" className={compactInput + ' no-number-spin text-center'} /></td>
+      <td className="border border-[#dcd8ce] px-1.5 py-1.5 text-center"><input aria-label={'Total price for row ' + (index + 1)} value={totalPrice == null ? '' : formatPrice(totalPrice)} readOnly placeholder="—" className={compactReadonly + ' text-right font-semibold tabular-nums'} /></td>
+      {canRemove && (
+        <td className="border border-[#dcd8ce] px-1 py-1.5 text-center">
+          <button type="button" onClick={() => onRemove(item.id)} aria-label={'Remove item ' + (index + 1)} title="Remove item" className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#96958b] transition hover:bg-[#f8eeea] hover:text-[#b9573d]"><Trash2 size={14} /></button>
+        </td>
+      )}
+    </tr>
   );
 }
 
@@ -369,19 +438,22 @@ export default function QuickOrder() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const completedItems = items.filter((item) => item.description.trim() && Number(item.quantity) > 0);
-    if (completedItems.length === 0) {
-      toast.error('Please add at least one item description and quantity.');
+    const completedItems = items.filter((item) => item.productId && Number(item.quantity) > 0);
+    const hasAttachments = [...documents, ...images].some((file) => file.size > 0);
+    if (completedItems.length === 0 && !hasAttachments) {
+      toast.error('Please add at least one product, or attach a purchase order PDF or photo.');
       document.getElementById('item-details')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    const incomplete = items.some((item) => (item.description.trim() && (!item.quantity || Number(item.quantity) < 1)) || (!item.description.trim() && (item.size.trim() || item.brand.trim() || item.quantity.trim())));
+    const incomplete = items.some((item) => {
+      const started = item.description.trim() || item.productId || item.itemCode || item.uom || item.quantity.trim();
+      return !!started && (!item.productId || !item.quantity || Number(item.quantity) < 1);
+    });
     if (incomplete) {
-      toast.error('Please complete or clear each started item row.');
+      toast.error('Please select a product from the suggestions and enter a valid quantity for each started row.');
       document.getElementById('item-details')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
-    }
-    setStep(2);
+    }    setStep(2);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -391,13 +463,15 @@ export default function QuickOrder() {
     setIsSubmitting(true);
     const form = new FormData();
     const orderItems = items
-      .filter((item) => item.description.trim() && Number(item.quantity) > 0)
-      .map((item) => ({
-        description: item.description.trim(),
-        size: item.size.trim(),
-        brand: item.brand.trim(),
-        quantity: Number(item.quantity),
-      }));
+      .filter((item) => item.productId && Number(item.quantity) > 0)
+      .map((item) => ({ productId: item.productId, quantity: Number(item.quantity) }));
+
+    const hasAttachments = [...documents, ...images].some((file) => file.size > 0);
+    if (orderItems.length === 0 && !hasAttachments) {
+      setIsSubmitting(false);
+      toast.error('Please add at least one product, or attach a purchase order PDF or photo.');
+      return;
+    }
 
     form.append('businessName', businessName.trim());
     form.append('contactPerson', contactPerson.trim());
@@ -413,12 +487,11 @@ export default function QuickOrder() {
       setStep(4);
       toast.success('Your guest order request has been sent to Janasiri Distributors.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (error: any) {
-      const message =
-        error?.response?.data?.message ||
-        error?.response?.data?.errors?.[0] ||
-        'We could not send your order. Please check your connection and try again.';
-      toast.error(message);
+    } catch (error: unknown) {
+      const fallbackMessage = 'We could not send your order. Please check your connection and try again.';
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.message || error.response?.data?.errors?.[0] || fallbackMessage
+        : fallbackMessage;      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -453,7 +526,6 @@ export default function QuickOrder() {
       </header>
 
       <div className="relative z-0 mx-auto w-full max-w-[1240px] px-3 pb-12 pt-3 sm:px-6 sm:pt-5 lg:px-8 lg:pb-16">
-
 
         {step < 4 && (
           <div className="mb-5 flex items-center justify-between gap-2 rounded-2xl border border-[#e8e4db] bg-white px-4 py-4 shadow-[0_6px_22px_rgba(37,42,36,0.025)] sm:mb-6 sm:px-6">
@@ -510,42 +582,64 @@ export default function QuickOrder() {
               title="Order items"
             />
             <div className="px-4 py-4 sm:px-6 sm:py-5">
-              <div className="mb-4 hidden grid-cols-[42px_minmax(0,2.2fr)_minmax(90px,0.8fr)_minmax(110px,1fr)_minmax(90px,0.8fr)_38px] items-center gap-3 rounded-xl bg-[#f7f6f1] px-3 py-3 text-[12px] font-semibold text-[#62695e] md:grid">
-                <span>No.</span>
-                <span>Item</span>
-                <span>Size</span>
-                <span>Brand</span>
-                <span>Qty</span>
-                <span />
+                            <div className="relative mb-4 hidden md:block">
+                <div className="overflow-x-auto rounded-xl border border-[#e9e6dd]">
+                <table className="w-full min-w-[1080px] table-fixed border-collapse border border-[#dcd8ce]">
+                  <colgroup>
+                    <col className="w-[4%]" />
+                    <col className={items.length > 1 ? "w-[27%]" : "w-[33%]"} />
+                    <col className="w-[10%]" />
+                    <col className="w-[10%]" />
+                    <col className="w-[7%]" />
+                    <col className="w-[14%]" />
+                    <col className="w-[8%]" />
+                    <col className="w-[14%]" />
+                    {items.length > 1 && <col className="w-[6%]" />}
+                  </colgroup>
+                  <thead className="bg-[#f7f6f1]">
+                    <tr className="h-10 text-center text-[10px] font-bold uppercase tracking-[0.045em] text-[#62695e]">
+                      <th className="border border-[#dcd8ce] px-2 text-center">No</th>
+                      <th className="border border-[#dcd8ce] px-2 text-center">Item descriptions</th>
+                      <th className="border border-[#dcd8ce] px-1.5 text-center">Item code</th>
+                      <th className="border border-[#dcd8ce] px-1.5 text-center">UOM</th>
+                      <th className="border border-[#dcd8ce] px-1.5 text-center">Tax</th>
+                      <th className="border border-[#dcd8ce] px-2 pr-3 text-right">All Inc Price</th>
+                      <th className="border border-[#dcd8ce] px-2 text-center">Qty</th>
+                      <th className="border border-[#dcd8ce] px-2 pr-3 text-right">Total Price</th>
+                      {items.length > 1 && <th className="border border-[#dcd8ce] px-1 text-center"><span className="sr-only">Actions</span></th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.map((item, index) => (
+                      <DesktopItemRow key={item.id} item={item} index={index} onChange={updateItem} onRemove={removeItem} canRemove={items.length > 1} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <button
+                type="button"
+                onClick={addItem}
+                title="Add new row"
+                aria-label="Add new row"
+                style={{ left: '50%' }}
+                className="group absolute -bottom-3 z-20 flex h-7 w-7 -translate-x-1/2 items-center justify-center rounded-full border border-[#aebba4] bg-white text-[#536348] shadow-sm transition hover:border-[#748765] hover:bg-[#edf1e9] hover:text-[#35462c] focus:outline-none focus:ring-2 focus:ring-[#8fa181]/30"
+              >
+                <Plus size={15} strokeWidth={2.2} />
+                <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#263329] px-2.5 py-1.5 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  Add new row
+                </span>
+              </button>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-3 md:hidden">
                 {items.map((item, index) => (
-                  <div key={item.id}>
-                    <div className="hidden md:grid md:grid-cols-[42px_minmax(0,2.2fr)_minmax(90px,0.8fr)_minmax(110px,1fr)_minmax(90px,0.8fr)_38px] md:items-center md:gap-3 md:border-b md:border-[#eeece5] md:pb-3">
-                      <span className="pl-2 text-[13px] font-semibold tabular-nums text-[#62695e]">{String(index + 1).padStart(2, '0')}</span>
-                      <input aria-label={'Item ' + (index + 1) + ' description'} value={item.description} onChange={(event) => updateItem(item.id, 'description', event.target.value)} placeholder="Enter item description" className={inputClass + ' h-11'} />
-                      <input aria-label={'Item ' + (index + 1) + ' size'} value={item.size} onChange={(event) => updateItem(item.id, 'size', event.target.value)} placeholder="Size" className={inputClass + ' h-11'} />
-                      <input aria-label={'Item ' + (index + 1) + ' brand'} value={item.brand} onChange={(event) => updateItem(item.id, 'brand', event.target.value)} placeholder="Brand" className={inputClass + ' h-11'} />
-                      <input aria-label={'Item ' + (index + 1) + ' quantity'} type="number" min="1" step="1" inputMode="numeric" value={item.quantity} onChange={(event) => updateItem(item.id, 'quantity', event.target.value)} placeholder="Qty" className={inputClass + ' no-number-spin h-11'} />
-                      <span className="flex justify-center">
-                        {items.length > 1 && (
-                          <button type="button" onClick={() => removeItem(item.id)} aria-label={'Remove item ' + (index + 1)} className="flex h-8 w-8 items-center justify-center rounded-lg text-[#a0a399] transition hover:bg-[#f8eeea] hover:text-[#b9573d]">
-                            <X size={15} />
-                          </button>
-                        )}
-                      </span>
-                    </div>
-                    <div className="md:hidden">
-                      <ItemFields item={item} index={index} onChange={updateItem} onRemove={removeItem} canRemove={items.length > 1} />
-                    </div>
-                  </div>
+                  <ItemFields key={item.id} item={item} index={index} onChange={updateItem} onRemove={removeItem} canRemove={items.length > 1} />
                 ))}
               </div>
 
               <div className="mt-4 flex flex-col gap-3 border-t border-[#eeece5] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[13px] text-[#777e72]">Size and brand are optional.</p>
-                <button type="button" onClick={addItem} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#d9dfd3] bg-[#f7f8f4] px-4 text-[14px] font-semibold text-[#536348] transition hover:border-[#9eac91] hover:bg-[#edf1e9]">
+                <p className="text-[13px] text-[#777e72]">Search the product catalogue and select a matching item.</p>
+                <button type="button" onClick={addItem} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#d9dfd3] bg-[#f7f8f4] px-4 text-[14px] font-semibold text-[#536348] transition hover:border-[#9eac91] hover:bg-[#edf1e9] md:hidden">
                   <Plus size={15} />
                   Add item
                 </button>
@@ -613,24 +707,38 @@ export default function QuickOrder() {
               <div>
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <h3 className="text-[15px] font-bold text-[#30382d]">Order items</h3>
-                  <span className="rounded-full bg-[#edf1e9] px-2.5 py-1 text-[12px] font-semibold text-[#647454]">{items.filter((item) => item.description.trim()).length} items</span>
+                  <span className="rounded-full bg-[#edf1e9] px-2.5 py-1 text-[12px] font-semibold text-[#647454]">{items.filter((item) => item.productId).length} items</span>
                 </div>
+                {items.some((item) => item.productId) ? (
                 <div className="overflow-hidden rounded-xl border border-[#e9e6dd]">
-                  <div className="hidden grid-cols-[minmax(0,2fr)_minmax(90px,1fr)_minmax(100px,1fr)_80px] gap-3 bg-[#f7f6f1] px-4 py-3 text-[12px] font-semibold text-[#62695e] sm:grid">
-                    <span>ITEM</span><span>SIZE</span><span>BRAND</span><span className="text-right">QTY</span>
+                  <div className="grid min-w-[920px] grid-cols-12 gap-2 bg-[#f7f6f1] px-3 py-3 text-[10px] font-semibold uppercase text-[#62695e] sm:px-4">
+                    <span className="col-span-1 text-center">No</span>
+                    <span className="col-span-3">Item descriptions</span>
+                    <span className="col-span-1">Item code</span>
+                    <span className="col-span-1">UOM</span>
+                    <span className="col-span-1">Tax</span>
+                    <span className="col-span-2 text-right">All Inc Price</span>
+                    <span className="col-span-1 text-right">Qty</span>
+                    <span className="col-span-2 text-right">Total Price</span>
                   </div>
-                  {items.filter((item) => item.description.trim()).map((item, index) => (
-                    <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 border-t border-[#eeece5] px-4 py-3 first:border-t-0 sm:grid-cols-[minmax(0,2fr)_minmax(90px,1fr)_minmax(100px,1fr)_80px] sm:items-center">
-                      <div className="min-w-0">
-                        <p className="text-[14px] font-semibold text-[#30382d]">{String(index + 1).padStart(2, '0')}. {item.description}</p>
-                        {(item.size || item.brand) && <p className="mt-1 text-[12px] text-[#777e72] sm:hidden">{[item.size, item.brand].filter(Boolean).join(' · ')}</p>}
-                      </div>
-                      <span className="hidden text-[13px] text-[#62695e] sm:block">{item.size || '—'}</span>
-                      <span className="hidden text-[13px] text-[#62695e] sm:block">{item.brand || '—'}</span>
-                      <span className="self-center text-right text-[14px] font-bold tabular-nums text-[#536348]">× {item.quantity}</span>
+                  {items.filter((item) => item.productId).map((item, index) => (
+                    <div key={item.id} className="grid min-w-[920px] grid-cols-12 items-center gap-2 border-t border-[#eeece5] px-3 py-3 sm:px-4">
+                      <span className="col-span-1 text-center text-xs font-semibold text-[#68735f]">{index + 1}</span>
+                      <p className="col-span-3 min-w-0 break-words text-[13px] font-semibold text-[#30382d]">{item.description}</p>
+                      <span className="col-span-1 break-words text-[11px] text-[#62695e]">{item.itemCode || '—'}</span>
+                      <span className="col-span-1 break-words text-[11px] text-[#62695e]">{item.uom || '—'}</span>
+                      <span className="col-span-1 break-words text-[11px] text-[#62695e]">{item.taxCode || '—'}</span>
+                      <span className="col-span-2 text-right text-[11px] tabular-nums text-[#62695e]">{item.allIncPrice.trim() ? formatPrice(Number(item.allIncPrice)) : '—'}</span>
+                      <span className="col-span-1 text-right text-[12px] font-semibold tabular-nums text-[#536348]">{item.quantity}</span>
+                      <span className="col-span-2 text-right text-[12px] font-bold tabular-nums text-[#30382d]">{formatPrice(getItemTotalPrice(item))}</span>
                     </div>
                   ))}
                 </div>
+                ) : (
+                  <div className="rounded-xl border border-dashed border-[#d9dfd3] bg-[#f8f9f5] px-4 py-6 text-center text-[13px] leading-6 text-[#68735f]">
+                    No product items added. Your attached purchase order PDF or photo will be submitted for review.
+                  </div>
+                )}
               </div>
 
               {(documents.length + images.length) > 0 && (
@@ -670,7 +778,7 @@ export default function QuickOrder() {
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#edf1e9] text-[#647454]"><ClipboardList size={19} /></span>
                   <div>
                     <h3 className="text-[17px] font-bold text-[#30382d]">Ready to send?</h3>
-                    <p className="mt-1.5 text-[14px] leading-6 text-[#62695e]">Your request for <strong className="text-[#3d4639]">{businessName}</strong> includes <strong className="text-[#3d4639]">{items.filter((item) => item.description.trim()).length} items</strong>{(documents.length + images.length) > 0 && <> and <strong className="text-[#3d4639]">{documents.length + images.length} attachments</strong></>}.</p>
+                    <p className="mt-1.5 text-[14px] leading-6 text-[#62695e]">Your request for <strong className="text-[#3d4639]">{businessName}</strong> {items.filter((item) => item.productId).length > 0 ? <>includes <strong className="text-[#3d4639]">{items.filter((item) => item.productId).length} product items</strong></> : <>has no catalogue items and will be reviewed using your attachments</>}{(documents.length + images.length) > 0 && <> with <strong className="text-[#3d4639]">{documents.length + images.length} attachments</strong></>}.</p>
                   </div>
                 </div>
                 <div className="mt-5 grid gap-3 border-t border-[#e5e2d9] pt-4 sm:grid-cols-2">
@@ -716,7 +824,6 @@ export default function QuickOrder() {
           <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 leading-5"><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Phone size={14} className="shrink-0" /><span>Hotline:</span><a href="tel:+94777675322" className="inline-flex items-center font-semibold leading-5 text-[#62695e] hover:text-[#b9573d]">0777-675322</a></span></span>
         </footer>
       </div>
-
 
     </main>
   );

@@ -25,7 +25,7 @@ import { downloadQuickRequestPdf, downloadQuickRequestExcel, downloadImage } fro
 import RoleOrderTrash from '../../components/orders/RoleOrderTrash';
 import GuestOrderRepAssignment from '../../components/orders/GuestOrderRepAssignment';
 import ExpandedQuickOrder from '../../components/orders/ExpandedQuickOrder';
-import { parseGuestQuickOrderDetails } from '../../components/orders/GuestQuickOrderDetails';
+import { getGuestQuickOrderItems, getGuestQuickOrderTotal } from '../../utils/guestQuickOrderDetails';
 import { openPrivateFile, downloadPrivateFile } from '../../utils/fileAccess';
 
 // Strip LKR prefix for display
@@ -485,7 +485,7 @@ export default function AdminOrders() {
       id: r.id, orderNumber: r.requestNumber,
       customerName: r.customerName, repName: r.createdBy === 'Quick Order Portal' ? (r.repName || 'Unassigned') : (r.repName || 'Admin'),
       orderDate: r.createdAt, status: r.status,
-      items: r.createdBy === 'Quick Order Portal' ? parseGuestQuickOrderDetails(r.details || '').items : [], totalAmount: 0, isFromApprovedQuotation: false,
+      items: r.createdBy === 'Quick Order Portal' ? getGuestQuickOrderItems(r) : [], totalAmount: r.createdBy === 'Quick Order Portal' ? getGuestQuickOrderTotal(r) : 0, isFromApprovedQuotation: false,
     }));
     if (status)         rows = rows.filter(r => r.status === status);
     if (repIdFilter)    rows = rows.filter(r => (r._quick.repId === repIdFilter || r._quick.assignedReps?.some((rep: any) => rep.id === repIdFilter)));
@@ -1498,11 +1498,9 @@ export default function AdminOrders() {
                           <span className="text-slate-500">{qr.createdBy === 'Quick Order Portal' ? (qr.repName || 'Unassigned') : (qr.repName || 'Admin')}</span>
                         </td>
                         <td className="px-3 py-3 text-center border-r border-slate-100">
-                          <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold tabular-nums text-slate-600">{qr.createdBy === 'Quick Order Portal' ? parseGuestQuickOrderDetails(qr.details || '').items.length : '—'}</span>
+                          <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold tabular-nums text-slate-600">{qr.createdBy === 'Quick Order Portal' ? getGuestQuickOrderItems(qr).length : '—'}</span>
                         </td>
-                        <td className="px-4 py-3 text-right border-r border-slate-100">
-                          <span className="text-slate-400">—</span>
-                        </td>
+                        <td className="px-4 py-3 text-right border-r border-slate-100"><span className="font-semibold tabular-nums text-slate-900">{getGuestQuickOrderTotal(qr) == null ? '—' : fmtAmt(getGuestQuickOrderTotal(qr)!)}</span></td>
                         <td className="px-4 py-3 text-right border-r border-slate-100 whitespace-nowrap">
                           <span className="text-slate-500">{formatDateTime(qr.createdAt)}</span>
                         </td>

@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import ExpandedQuickOrder from '../../components/orders/ExpandedQuickOrder';
-import { parseGuestQuickOrderDetails } from '../../components/orders/GuestQuickOrderDetails';
+import { getGuestQuickOrderItems, getGuestQuickOrderTotal } from '../../utils/guestQuickOrderDetails';
 import { openPrivateFile, downloadPrivateFile } from '../../utils/fileAccess';
 import {
   AlertTriangle,
@@ -179,7 +179,7 @@ export default function RepOrders() {
             ...result,
             items: (result?.items || []).map((item: any) => item.kind === 'QuickOrder'
               ? { ...item.quickOrder, _isQuick: true, _quick: item.quickOrder,
-                  orderNumber: item.number, orderDate: item.date, items: [], totalAmount: 0 }
+                  orderNumber: item.number, orderDate: item.date, items: item.quickOrder.items || [], totalAmount: getGuestQuickOrderTotal(item.quickOrder) }
               : { ...item.order, _isQuick: false }),
           };
         }),
@@ -1244,14 +1244,12 @@ export default function RepOrders() {
 
                             <td className="border-r border-slate-100 px-3 py-3 text-center">
                               <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-slate-100 px-1.5 text-xs font-bold text-slate-600">
-                                {isGuestOrder(row) ? parseGuestQuickOrderDetails(row._quick?.details || '').items.length : row._isQuick ? '—' : row.items?.length || 0}
+                                {isGuestOrder(row) ? getGuestQuickOrderItems(row._quick).length : row._isQuick ? '—' : row.items?.length || 0}
                               </span>
                             </td>
 
                             <td className="border-r border-slate-100 px-4 py-3 text-right font-bold tabular-nums text-slate-900">
-                              {row._isQuick
-                                ? '—'
-                                : formatCurrency(row.totalAmount || 0)}
+                              {row._isQuick ? (row.totalAmount == null ? '—' : formatCurrency(row.totalAmount)) : formatCurrency(row.totalAmount || 0)}
                             </td>
 
                             <td className="border-r border-slate-100 px-4 py-3 text-right text-xs text-slate-500">
