@@ -8,6 +8,7 @@ const PUBLIC_PATH_PREFIXES = [
   '/auth/register',
   '/auth/refresh-token',
   '/public/quick-orders',
+  '/public/products/search',
 ];
 
 function isPublicRequest(url?: string) {
