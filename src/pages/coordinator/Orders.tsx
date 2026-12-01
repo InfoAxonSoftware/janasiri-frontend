@@ -24,7 +24,7 @@ import { downloadQuickRequestPdf, downloadQuickRequestExcel } from '../../utils/
 import RoleOrderTrash from '../../components/orders/RoleOrderTrash';
 import GuestOrderRepAssignment from '../../components/orders/GuestOrderRepAssignment';
 import ExpandedQuickOrder from '../../components/orders/ExpandedQuickOrder';
-import { parseGuestQuickOrderDetails } from '../../components/orders/GuestQuickOrderDetails';
+import { getGuestQuickOrderItems, getGuestQuickOrderTotal } from '../../utils/guestQuickOrderDetails';
 import { openPrivateFile, downloadPrivateFile } from '../../utils/fileAccess';
 
 const BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || '';
@@ -215,7 +215,7 @@ export default function CoordinatorOrders() {
       id: r.id, orderNumber: r.requestNumber,
       customerName: r.customerName, repName: r.createdBy === 'Quick Order Portal' ? (r.repName || 'Unassigned') : r.repName,
       orderDate: r.createdAt, status: r.status,
-      items: r.createdBy === 'Quick Order Portal' ? parseGuestQuickOrderDetails(r.details || '').items : [], totalAmount: 0,
+      items: r.createdBy === 'Quick Order Portal' ? getGuestQuickOrderItems(r) : [], totalAmount: r.createdBy === 'Quick Order Portal' ? getGuestQuickOrderTotal(r) : 0,
     }));
     return rows.filter(r => (!status || r.status === status) && (!repIdFilter || (r._quick.repId === repIdFilter || r._quick.assignedReps?.some((rep: any) => rep.id === repIdFilter))));
   }, [quickData, status, repIdFilter]);
@@ -536,8 +536,8 @@ export default function CoordinatorOrders() {
                               </td>
                               <td className="px-4 py-3 border-r border-slate-100"><span className="text-slate-700 truncate block">{qr.customerName}</span></td>
                               <td className="px-4 py-3 border-r border-slate-100"><span className="text-slate-500">{qr.createdBy === 'Quick Order Portal' ? (qr.repName || 'Unassigned') : (qr.repName || '—')}</span></td>
-                              <td className="px-3 py-3 text-center border-r border-slate-100"><span className="inline-flex min-w-7 items-center justify-center rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold tabular-nums text-slate-600">{qr.createdBy === 'Quick Order Portal' ? parseGuestQuickOrderDetails(qr.details || '').items.length : '—'}</span></td>
-                              <td className="px-4 py-3 text-right border-r border-slate-100"><span className="text-slate-400">—</span></td>
+                              <td className="px-3 py-3 text-center border-r border-slate-100"><span className="inline-flex min-w-7 items-center justify-center rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold tabular-nums text-slate-600">{qr.createdBy === 'Quick Order Portal' ? getGuestQuickOrderItems(qr).length : '—'}</span></td>
+                              <td className="px-4 py-3 text-right border-r border-slate-100"><span className="font-semibold tabular-nums text-slate-900">{getGuestQuickOrderTotal(qr) == null ? '—' : formatCurrency(getGuestQuickOrderTotal(qr)!)}</span></td>
                               <td className="px-4 py-3 text-right border-r border-slate-100 whitespace-nowrap"><span className="text-slate-500">{formatDateTime(qr.createdAt)}</span></td>
                               <td className="px-4 py-3 text-center"><StatusBadge status={qr.status} /></td>
                             </tr>
@@ -707,7 +707,7 @@ export default function CoordinatorOrders() {
                   {row._isQuick && expandedOrderId === row.id && (<ExpandedQuickOrder request={row._quick} manageReps={row._quick.createdBy === 'Quick Order Portal'} statuses={FILTER_ORDER_STATUSES} statusPending={quickStatusMut.isPending} onStatusChange={s => quickStatusMut.mutate({ id: row._quick.id, s })} onExport={format => format === 'pdf' ? downloadQuickRequestPdf(row._quick) : downloadQuickRequestExcel(row._quick)} inset />
                   )}
                   <div className="flex justify-between items-center pt-2.5 border-t border-slate-50">
-                    <span className="font-bold text-slate-900">{row._isQuick ? '—' : formatCurrency(row.totalAmount)}</span>
+                    <span className="font-bold text-slate-900">{row._isQuick ? (row.totalAmount == null ? '—' : formatCurrency(row.totalAmount)) : formatCurrency(row.totalAmount)}</span>
                     <ChevronRight className="w-4 h-4 text-slate-400" />
                   </div>
                 </div>

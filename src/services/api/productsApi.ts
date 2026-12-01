@@ -4,6 +4,15 @@ import type { Product, Category, CreateProductRequest } from '../../types/produc
 
 // Batch size per request. This is NOT a product cap; we keep requesting pages
 // until the API indicates there are no more pages.
+export interface PublicProductOption {
+  id: string;
+  name: string;
+  sku: string;
+  uom?: string | null;
+  taxCode?: string | null;
+  allIncPrice?: number | null;
+}
+
 const SELECTION_BATCH_SIZE = 500;
 
 async function fetchAllPagedProducts(
@@ -30,6 +39,9 @@ async function fetchAllPagedProducts(
 }
 
 export const productsApi = {
+  // Public guest-order product lookup (returns only safe catalogue fields).
+  publicSearch: (q: string) =>
+    api.get<ApiResponse<PublicProductOption[]>>('/public/products/search', { params: { q, pageSize: 10 } }),
   // Admin
   getAll: (params?: Record<string, unknown>) =>
     api.get<ApiResponse<PagedResult<Product>>>('/admin/products', { params }),

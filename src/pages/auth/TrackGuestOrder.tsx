@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import axios from 'axios';
 import {
   ArrowLeft,
   Check,
@@ -35,6 +36,11 @@ function formatAttachmentSize(bytes: number) {
   if (bytes < 1024) return bytes + ' B';
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
   return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function formatPrice(value: number | null | undefined) {
+  if (value == null || !Number.isFinite(value)) return '—';
+  return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function StatusProgress({ status }: { status: string }) {
@@ -115,8 +121,8 @@ export default function TrackGuestOrder() {
         phoneNumber: phoneNumber.trim(),
       });
       setResult(response.data.data);
-    } catch (error: any) {
-      if (error?.response?.status === 429) {
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error) && error.response?.status === 429) {
         toast.error('Too many attempts. Please wait a few minutes and try again.');
       } else {
         toast.error('We could not find an order matching those details. Please check and try again.');
@@ -334,36 +340,46 @@ export default function TrackGuestOrder() {
                 </div>
 
                 {result.items.length > 0 ? (
-                  <table className="w-full table-fixed text-left text-xs sm:text-sm">
-                    <colgroup>
-                      <col className="w-[38%]" />
-                      <col className="w-[17%]" />
-                      <col className="w-[29%]" />
-                      <col className="w-[16%]" />
-                    </colgroup>
-                    <thead className="bg-[#f8f7f2] text-[9px] font-semibold uppercase tracking-[0.06em] text-[#858b80] sm:text-[10px]">
-                      <tr>
-                        <th className="px-2 py-3 sm:px-4">Item</th>
-                        <th className="px-2 py-3 sm:px-3">Size</th>
-                        <th className="px-2 py-3 sm:px-3">Brand</th>
-                        <th className="px-2 py-3 text-right sm:px-4">Qty</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#f0eee7]">
-                      {result.items.map((item, index) => (
-                        <tr key={String(index) + item.description} className="text-[#697164]">
-                          <td className="break-words px-2 py-3 font-medium text-[#30382d] sm:px-4">
-                            {item.description}
-                          </td>
-                          <td className="break-words px-2 py-3 sm:px-3">{item.size || '—'}</td>
-                          <td className="break-words px-2 py-3 sm:px-3">{item.brand || '—'}</td>
-                          <td className="px-2 py-3 text-right font-semibold tabular-nums text-[#30382d] sm:px-4">
-                            {item.quantity.toLocaleString()}
-                          </td>
+                  <div className="overflow-x-auto">
+                    <table className="min-w-[980px] w-full table-fixed text-left text-xs sm:text-sm">
+                      <colgroup>
+                        <col className="w-[6%]" />
+                        <col className="w-[22%]" />
+                        <col className="w-[12%]" />
+                        <col className="w-[12%]" />
+                        <col className="w-[8%]" />
+                        <col className="w-[14%]" />
+                        <col className="w-[8%]" />
+                        <col className="w-[18%]" />
+                      </colgroup>
+                      <thead className="bg-[#f8f7f2] text-[9px] font-semibold uppercase tracking-[0.06em] text-[#858b80] sm:text-[10px]">
+                        <tr>
+                          <th className="px-2 py-3 text-center">No</th>
+                          <th className="px-3 py-3">Item descriptions</th>
+                          <th className="px-2 py-3">Item code</th>
+                          <th className="px-2 py-3">UOM</th>
+                          <th className="px-2 py-3">Tax</th>
+                          <th className="px-2 py-3 text-right">All Inc Price</th>
+                          <th className="px-2 py-3 text-right">Qty</th>
+                          <th className="px-2 py-3 text-right">Total Price</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-[#f0eee7]">
+                        {result.items.map((item, index) => (
+                          <tr key={String(index) + item.description} className="text-[#697164]">
+                            <td className="px-2 py-3 text-center text-xs font-semibold text-[#68735f]">{index + 1}</td>
+                            <td className="break-words px-3 py-3 font-medium text-[#30382d]">{item.description}</td>
+                            <td className="break-words px-2 py-3">{item.itemCode || '—'}</td>
+                            <td className="break-words px-2 py-3">{item.uom || '—'}</td>
+                            <td className="break-words px-2 py-3">{item.taxCode || '—'}</td>
+                            <td className="px-2 py-3 text-right tabular-nums">{formatPrice(item.allIncPrice)}</td>
+                            <td className="px-2 py-3 text-right font-semibold tabular-nums text-[#30382d]">{item.quantity.toLocaleString()}</td>
+                            <td className="px-2 py-3 text-right font-bold tabular-nums text-[#30382d]">{formatPrice(item.totalPrice)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 ) : (
                   <p className="px-5 py-5 text-sm text-[#858b80]">No item details are available.</p>
                 )}

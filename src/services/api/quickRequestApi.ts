@@ -22,6 +22,15 @@ export interface QuickRequestDto {
   assignedReps?: { id: string; fullName: string; employeeCode: string }[];
   assignmentVersion?: string | null;
   createdBy?: string | null;
+  items?: Array<{
+    description: string;
+    itemCode?: string | null;
+    uom?: string | null;
+    taxCode?: string | null;
+    allIncPrice?: number | null;
+    totalPrice?: number | null;
+    quantity: number;
+  }>;
 
   // Existing field kept for backward compatibility.
   // Contains image URLs only.
@@ -53,6 +62,11 @@ export interface GuestQuickOrderTrackingDto {
   createdAt: string;
   items: Array<{
     description: string;
+    itemCode?: string | null;
+    uom?: string | null;
+    taxCode?: string | null;
+    allIncPrice?: number | null;
+    totalPrice?: number | null;
     size?: string | null;
     brand?: string | null;
     quantity: number;
