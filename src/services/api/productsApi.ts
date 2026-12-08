@@ -13,6 +13,16 @@ export interface PublicProductOption {
   allIncPrice?: number | null;
 }
 
+export interface PublicProductSearchPage {
+  items: PublicProductOption[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+}
+
 const SELECTION_BATCH_SIZE = 500;
 
 async function fetchAllPagedProducts(
@@ -39,9 +49,11 @@ async function fetchAllPagedProducts(
 }
 
 export const productsApi = {
-  // Public guest-order product lookup (returns only safe catalogue fields).
-  publicSearch: (q: string) =>
-    api.get<ApiResponse<PublicProductOption[]>>('/public/products/search', { params: { q, pageSize: 10 } }),
+  // Public guest-order product lookup (returns a paged set of safe catalogue fields).
+  publicSearch: (q: string, page = 1, pageSize = 10) =>
+    api.get<ApiResponse<PublicProductSearchPage>>('/public/products/search', {
+      params: { q, page, pageSize },
+    }),
   // Admin
   getAll: (params?: Record<string, unknown>) =>
     api.get<ApiResponse<PagedResult<Product>>>('/admin/products', { params }),
