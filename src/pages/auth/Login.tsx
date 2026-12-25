@@ -10,8 +10,8 @@ import {
   LockKeyhole,
   MapPin,
   Phone,
-  ShieldCheck,
   ShoppingBag,
+  Snowflake,
   UserRound,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
@@ -70,6 +70,10 @@ export default function Login() {
   return (
     <main className="janasiri-login relative min-h-screen overflow-x-hidden bg-[#f7f5f0] text-[#242923] selection:bg-[#c15b3e]/20 lg:h-screen lg:min-h-0 lg:overflow-hidden">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_78%_10%,rgba(193,91,62,0.07),transparent_26%),radial-gradient(circle_at_10%_88%,rgba(105,120,88,0.07),transparent_30%)]" />
+      <div className="janasiri-christmas-snow" aria-hidden="true" />
+      <div className="janasiri-christmas-lights" aria-hidden="true">
+        {Array.from({ length: 12 }, (_, index) => <span key={index} />)}
+      </div>
 
       <div className="janasiri-login-grid relative grid min-h-screen w-full min-w-0 lg:h-full lg:min-h-0 lg:grid-cols-[1.05fr_0.95fr]">
         {/* Janasiri brand and company information */}
@@ -79,6 +83,43 @@ export default function Login() {
           <div className="pointer-events-none absolute -right-20 top-40 h-[20rem] w-[20rem] rounded-full border border-[#d77c60]/20" />
           <div className="pointer-events-none absolute -bottom-48 -left-36 h-[30rem] w-[30rem] rounded-full bg-[#b94f35]/15 blur-3xl" />
           <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(#f7f4ed 0.7px, transparent 0.7px)', backgroundSize: '22px 22px' }} />
+          <div className="janasiri-christmas-garland" aria-hidden="true">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+              <path className="janasiri-garland-wire" d="M-20 9 C180 105 350 105 600 57 S1010 6 1220 43" />
+              <g className="janasiri-garland-pine">
+                <path d="M122 67 l-25 -27 m25 27 l-31 -7 m31 7 l-17 24 M300 95 l-23 -29 m23 29 l-33 -8 m33 8 l-15 25 M485 83 l-22 -30 m22 30 l-31 -5 m31 5 l-15 25 M690 43 l-22 -27 m22 27 l-30 -3 m30 3 l-14 24 M885 23 l-22 -25 m22 25 l-30 0 m30 0 l-13 22 M1050 31 l-22 -25 m22 25 l-30 0 m30 0 l-12 22" />
+              </g>
+              <g className="janasiri-garland-hangers">
+                <path d="M245 84 v16 M565 64 v24 M835 28 v25 M1000 24 v20" />
+              </g>
+              <g className="janasiri-garland-ornaments">
+                <circle cx="245" cy="108" r="8" className="ornament-red" />
+                <circle cx="565" cy="96" r="9" className="ornament-gold" />
+                <circle cx="835" cy="62" r="8" className="ornament-red" />
+                <circle cx="1000" cy="44" r="7" className="ornament-gold" />
+              </g>
+              <g className="janasiri-garland-bulbs">
+                <circle cx="85" cy="47" r="4" />
+                <circle cx="390" cy="94" r="4" />
+                <circle cx="750" cy="32" r="4" />
+                <circle cx="940" cy="19" r="4" />
+                <circle cx="1130" cy="31" r="4" />
+              </g>
+            </svg>
+          </div>
+          <div className="janasiri-christmas-tree" aria-hidden="true">
+            <span className="tree-star">✦</span>
+            <span className="tree-layer tree-layer-one" />
+            <span className="tree-layer tree-layer-two" />
+            <span className="tree-layer tree-layer-three" />
+            <span className="tree-trunk" />
+            <span className="tree-bauble bauble-red bauble-one" />
+            <span className="tree-bauble bauble-gold bauble-two" />
+            <span className="tree-bauble bauble-red bauble-three" />
+            <span className="tree-bauble bauble-gold bauble-four" />
+            <span className="tree-gift gift-one" />
+            <span className="tree-gift gift-two" />
+          </div>
 
           <header className="relative z-10 flex shrink-0 items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
@@ -92,6 +133,11 @@ export default function Login() {
           </header>
 
           <div className="janasiri-login-brand-content relative z-10 my-auto min-h-0 w-full max-w-[680px] py-3 xl:py-4">
+            <div className="janasiri-christmas-kicker mb-4">
+              <Snowflake size={14} strokeWidth={1.8} />
+              <span>Season&apos;s greetings</span>
+              <span className="janasiri-christmas-kicker-year">2026</span>
+            </div>
 
             <div className="janasiri-login-truck mb-3 w-full max-w-[540px]" aria-hidden="true">
               <img src="/janasiri-delivery.svg" alt="" className="h-[clamp(66px,11vh,112px)] w-full object-contain object-left" />
@@ -131,6 +177,11 @@ export default function Login() {
         {/* Sign-in panel */}
         <section className="janasiri-login-signin relative flex min-h-screen min-w-0 items-center justify-center overflow-x-hidden px-5 py-7 sm:px-8 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:px-9 lg:py-5 xl:px-12 2xl:px-16">
           <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c15b3e]/[0.07] blur-3xl lg:hidden" />
+          <div className="janasiri-christmas-hanging-ornaments" aria-hidden="true">
+            <span className="hanging-ornament ornament-one" />
+            <span className="hanging-ornament ornament-two" />
+            <span className="hanging-star">✦</span>
+          </div>
 
           <div className="relative w-full min-w-0 max-w-[420px] animate-fade-in-scale">
             <div className="mb-7 flex items-center gap-2 sm:gap-3 lg:hidden">
@@ -143,6 +194,11 @@ export default function Login() {
             </div>
 
             <div className="janasiri-login-signin-heading mb-6">
+              <div className="janasiri-christmas-kicker janasiri-christmas-kicker-light mb-4">
+                <Snowflake size={14} strokeWidth={1.8} />
+                <span>Merry Christmas</span>
+                <span className="janasiri-christmas-kicker-sparkle" aria-hidden="true">✦</span>
+              </div>
               <h2 className="text-[2.45rem] font-semibold leading-[1.06] tracking-[-0.055em] text-[#242923] sm:text-[2.7rem]">
                 Welcome <span className="font-serif italic font-normal text-[#b9573d]">back.</span>
               </h2>
@@ -213,7 +269,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="group mt-1 flex h-[54px] w-full items-center justify-center gap-3 rounded-xl bg-[#b9573d] px-6 text-[15px] font-semibold text-white shadow-[0_10px_22px_rgba(185,87,61,0.19)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#a94c34] hover:shadow-[0_14px_26px_rgba(185,87,61,0.24)] active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0"
+                className="janasiri-christmas-submit group mt-1 flex h-[54px] w-full items-center justify-center gap-3 rounded-xl bg-[#b9573d] px-6 text-[15px] font-semibold text-white shadow-[0_10px_22px_rgba(185,87,61,0.19)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#a94c34] hover:shadow-[0_14px_26px_rgba(185,87,61,0.24)] active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0"
               >
                 {isLoading ? (
                   <>

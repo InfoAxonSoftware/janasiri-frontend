@@ -78,3 +78,594 @@
   .janasiri-login-register a[href="/quick-order"] { margin-top: 10px; padding-block: 9px; }
   .janasiri-login-hotline { margin-top: 12px; }
 }
+
+/* Christmas finish: lightweight layered snowfall, warm lights and evergreen accents. */
+.janasiri-login {
+  --christmas-evergreen: #24513c;
+  --christmas-evergreen-dark: #193d2d;
+  --christmas-gold: #d8b878;
+  --christmas-berry: #a7473d;
+}
+
+.janasiri-christmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.janasiri-christmas-snow::before,
+.janasiri-christmas-snow::after {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  content: "";
+  background-repeat: repeat;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.janasiri-christmas-snow::before {
+  opacity: 0.28;
+  background-image:
+    radial-gradient(2px 2px at 24px 38px, rgba(255, 255, 255, 0.92) 98%, transparent),
+    radial-gradient(2px 2px at 118px 92px, rgba(255, 255, 255, 0.78) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 190px 154px, rgba(255, 255, 255, 0.8) 98%, transparent),
+    radial-gradient(2.5px 2.5px at 224px 28px, rgba(255, 255, 255, 0.72) 98%, transparent);
+  background-size: 260px 260px;
+  animation: janasiri-snowfall 26s linear infinite;
+}
+
+.janasiri-christmas-snow::after {
+  opacity: 0.18;
+  background-image:
+    radial-gradient(3px 3px at 56px 72px, rgba(255, 255, 255, 0.9) 98%, transparent),
+    radial-gradient(2.5px 2.5px at 206px 188px, rgba(255, 255, 255, 0.82) 98%, transparent),
+    radial-gradient(2px 2px at 326px 116px, rgba(255, 255, 255, 0.78) 98%, transparent);
+  background-size: 390px 330px;
+  animation: janasiri-snowfall-drift 38s linear infinite;
+}
+
+@keyframes janasiri-snowfall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(26px, 50%, 0); }
+}
+
+@keyframes janasiri-snowfall-drift {
+  from { transform: translate3d(18px, 0, 0); }
+  to { transform: translate3d(-28px, 50%, 0); }
+}
+
+.janasiri-christmas-lights {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  right: 28px;
+  left: 28px;
+  display: flex;
+  height: 22px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-inline: 2.5%;
+  pointer-events: none;
+}
+
+.janasiri-christmas-lights::before {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  left: 0;
+  height: 8px;
+  border-top: 1px solid rgba(91, 100, 77, 0.28);
+  border-radius: 50%;
+  content: "";
+}
+
+.janasiri-christmas-lights span {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 8px;
+  height: 12px;
+  border-radius: 50% 50% 45% 45%;
+  background: #d9b86f;
+  box-shadow: 0 0 8px rgba(217, 184, 111, 0.42);
+  transform-origin: 50% 0;
+  animation: janasiri-light-glow 3.2s ease-in-out infinite;
+}
+
+.janasiri-christmas-lights span:nth-child(3n + 1) {
+  background: #b84f46;
+  box-shadow: 0 0 9px rgba(184, 79, 70, 0.45);
+}
+.janasiri-christmas-lights span:nth-child(3n + 2) {
+  background: #4f8060;
+  box-shadow: 0 0 9px rgba(79, 128, 96, 0.45);
+}
+.janasiri-christmas-lights span:nth-child(2) { animation-delay: -0.6s; }
+.janasiri-christmas-lights span:nth-child(3) { animation-delay: -1.1s; }
+.janasiri-christmas-lights span:nth-child(4) { animation-delay: -1.7s; }
+.janasiri-christmas-lights span:nth-child(5) { animation-delay: -0.9s; }
+.janasiri-christmas-lights span:nth-child(6) { animation-delay: -2.1s; }
+.janasiri-christmas-lights span:nth-child(7) { animation-delay: -1.3s; }
+.janasiri-christmas-lights span:nth-child(8) { animation-delay: -0.4s; }
+.janasiri-christmas-lights span:nth-child(9) { animation-delay: -1.8s; }
+.janasiri-christmas-lights span:nth-child(10) { animation-delay: -2.5s; }
+.janasiri-christmas-lights span:nth-child(11) { animation-delay: -1.5s; }
+.janasiri-christmas-lights span:nth-child(12) { animation-delay: -0.8s; }
+
+@keyframes janasiri-light-glow {
+  0%, 100% { opacity: 0.72; filter: brightness(0.92); }
+  48% { opacity: 1; filter: brightness(1.22); }
+}
+
+.janasiri-christmas-kicker {
+  display: inline-flex;
+  min-height: 30px;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(216, 184, 120, 0.32);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.075);
+  padding: 6px 11px;
+  color: #e5c98f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+}
+
+.janasiri-christmas-kicker svg {
+  flex: 0 0 auto;
+  color: #e6c782;
+  animation: janasiri-snowflake-turn 12s linear infinite;
+}
+
+.janasiri-christmas-kicker-year {
+  border-left: 1px solid rgba(229, 201, 143, 0.38);
+  margin-left: 2px;
+  padding-left: 9px;
+  color: rgba(250, 241, 220, 0.76);
+  letter-spacing: 0.1em;
+}
+
+.janasiri-christmas-kicker-light {
+  border-color: rgba(36, 81, 60, 0.14);
+  background: linear-gradient(110deg, rgba(36, 81, 60, 0.075), rgba(216, 184, 120, 0.12));
+  color: var(--christmas-evergreen);
+  box-shadow: 0 5px 16px rgba(36, 81, 60, 0.055);
+}
+
+.janasiri-christmas-kicker-light svg {
+  color: var(--christmas-evergreen);
+}
+
+.janasiri-christmas-kicker-sparkle {
+  color: #b18a46;
+  font-size: 13px;
+  line-height: 1;
+  animation: janasiri-sparkle 2.8s ease-in-out infinite;
+}
+
+@keyframes janasiri-snowflake-turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes janasiri-sparkle {
+  0%, 100% { opacity: 0.55; transform: scale(0.86); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+.janasiri-login-signin {
+  background-image:
+    radial-gradient(circle at 86% 12%, rgba(216, 184, 120, 0.16), transparent 24%),
+    radial-gradient(circle at 6% 92%, rgba(36, 81, 60, 0.08), transparent 28%);
+}
+
+.janasiri-login-signin::before {
+  position: absolute;
+  top: 9%;
+  right: 9%;
+  width: 86px;
+  height: 86px;
+  border: 1px solid rgba(177, 138, 70, 0.13);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  animation: janasiri-ornament-float 8s ease-in-out infinite;
+}
+
+.janasiri-login-signin::after {
+  position: absolute;
+  top: calc(9% + 12px);
+  right: calc(9% + 12px);
+  width: 62px;
+  height: 62px;
+  border: 1px solid rgba(36, 81, 60, 0.09);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  animation: janasiri-ornament-float 8s ease-in-out -3s infinite;
+}
+
+@keyframes janasiri-ornament-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -8px, 0) rotate(7deg); }
+}
+
+@media (max-width: 640px) {
+  .janasiri-christmas-lights {
+    right: 10px;
+    left: 10px;
+    padding-inline: 1%;
+  }
+  .janasiri-christmas-lights span {
+    width: 6px;
+    height: 9px;
+  }
+  .janasiri-christmas-snow::before { opacity: 0.2; }
+  .janasiri-christmas-snow::after { opacity: 0.13; }
+  .janasiri-login-signin::before {
+    top: 5%;
+    right: 4%;
+    width: 58px;
+    height: 58px;
+  }
+  .janasiri-login-signin::after {
+    top: calc(5% + 9px);
+    right: calc(4% + 9px);
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .janasiri-christmas-snow { display: none; }
+  .janasiri-christmas-lights span,
+  .janasiri-christmas-kicker svg,
+  .janasiri-christmas-kicker-sparkle,
+  .janasiri-login-signin::before,
+  .janasiri-login-signin::after {
+    animation: none !important;
+  }
+  .janasiri-christmas-submit::after {
+    transition: none;
+  }
+}
+
+/* Refined Christmas details — keep the Janasiri terracotta red as the primary brand colour. */
+.janasiri-christmas-garland {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  right: -1%;
+  left: -1%;
+  height: 104px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.96;
+  filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.18));
+}
+
+.janasiri-christmas-garland svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.janasiri-garland-wire {
+  fill: none;
+  stroke: #708b69;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.janasiri-garland-pine,
+.janasiri-garland-hangers {
+  fill: none;
+  stroke: #567b5a;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.janasiri-garland-pine { stroke: #6b946d; }
+.janasiri-garland-hangers { stroke: rgba(224, 203, 155, 0.8); stroke-width: 2; }
+
+.janasiri-garland-ornaments circle {
+  stroke: rgba(255, 245, 218, 0.72);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: janasiri-garland-sway 4.5s ease-in-out infinite;
+}
+
+.janasiri-garland-ornaments .ornament-red { fill: #b9573d; }
+.janasiri-garland-ornaments .ornament-gold { fill: #d8b878; }
+.janasiri-garland-ornaments circle:nth-child(2) { animation-delay: -1.4s; }
+.janasiri-garland-ornaments circle:nth-child(3) { animation-delay: -2.4s; }
+.janasiri-garland-ornaments circle:nth-child(4) { animation-delay: -0.9s; }
+
+.janasiri-garland-bulbs circle {
+  fill: #f7d995;
+  filter: drop-shadow(0 0 5px rgba(247, 217, 149, 0.88));
+  animation: janasiri-light-glow 2.8s ease-in-out infinite;
+}
+.janasiri-garland-bulbs circle:nth-child(2) { animation-delay: -0.8s; }
+.janasiri-garland-bulbs circle:nth-child(3) { animation-delay: -1.6s; }
+.janasiri-garland-bulbs circle:nth-child(4) { animation-delay: -2.2s; }
+.janasiri-garland-bulbs circle:nth-child(5) { animation-delay: -1.1s; }
+
+@keyframes janasiri-garland-sway {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(3deg) translateY(2px); }
+}
+
+/* A softly-lit Christmas tree sits behind the brand information, never over it. */
+.janasiri-christmas-tree {
+  position: absolute;
+  z-index: 1;
+  right: 24px;
+  bottom: 48px;
+  width: 148px;
+  height: 198px;
+  pointer-events: none;
+  opacity: 0.62;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.2));
+}
+
+.janasiri-christmas-tree .tree-star {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 50%;
+  color: #f1d18b;
+  font-size: 23px;
+  text-shadow: 0 0 9px rgba(241, 209, 139, 0.8);
+  transform: translateX(-50%);
+  animation: janasiri-tree-star 3.6s ease-in-out infinite;
+}
+
+@keyframes janasiri-tree-star {
+  0%, 100% { opacity: 0.82; transform: translateX(-50%) scale(0.92); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.13); }
+}
+
+.janasiri-christmas-tree .tree-layer {
+  position: absolute;
+  left: 50%;
+  display: block;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.12));
+}
+
+.janasiri-christmas-tree .tree-layer-one {
+  top: 23px;
+  width: 64px;
+  height: 68px;
+  background: linear-gradient(145deg, #6a966b, #315c3e);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.janasiri-christmas-tree .tree-layer-two {
+  top: 57px;
+  width: 104px;
+  height: 82px;
+  background: linear-gradient(145deg, #527d58, #244b35);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.janasiri-christmas-tree .tree-layer-three {
+  top: 99px;
+  width: 146px;
+  height: 84px;
+  background: linear-gradient(145deg, #426f4d, #1d422f);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.janasiri-christmas-tree .tree-trunk {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 22px;
+  height: 29px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #745039, #a77a51, #65432f);
+  transform: translateX(-50%);
+}
+
+.janasiri-christmas-tree .tree-bauble {
+  position: absolute;
+  z-index: 4;
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(255, 241, 210, 0.72);
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(255, 224, 166, 0.25);
+  animation: janasiri-bauble-glow 3.4s ease-in-out infinite;
+}
+.janasiri-christmas-tree .bauble-red { background: #c66c55; }
+.janasiri-christmas-tree .bauble-gold { background: #e3c47e; }
+.janasiri-christmas-tree .bauble-one { top: 67px; left: 69px; }
+.janasiri-christmas-tree .bauble-two { top: 103px; left: 36px; animation-delay: -1.1s; }
+.janasiri-christmas-tree .bauble-three { top: 128px; left: 96px; animation-delay: -2s; }
+.janasiri-christmas-tree .bauble-four { top: 145px; left: 61px; animation-delay: -0.6s; }
+
+@keyframes janasiri-bauble-glow {
+  0%, 100% { filter: brightness(0.92); }
+  50% { filter: brightness(1.3); }
+}
+
+.janasiri-christmas-tree .tree-gift {
+  position: absolute;
+  z-index: 6;
+  bottom: 3px;
+  width: 35px;
+  height: 25px;
+  border: 1px solid rgba(255, 240, 215, 0.42);
+  border-radius: 3px;
+  box-shadow: 0 4px 9px rgba(0, 0, 0, 0.16);
+}
+.janasiri-christmas-tree .tree-gift::before {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 7px;
+  height: 27px;
+  background: rgba(239, 213, 158, 0.85);
+  content: "";
+  transform: translateX(-50%);
+}
+.janasiri-christmas-tree .tree-gift::after {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 13px;
+  height: 7px;
+  border: 2px solid #e8ce99;
+  border-radius: 50% 50% 0 50%;
+  content: "";
+  transform: translateX(-50%) rotate(8deg);
+}
+.janasiri-christmas-tree .gift-one { left: 12px; background: #a94c40; }
+.janasiri-christmas-tree .gift-two { right: 9px; bottom: 5px; width: 28px; height: 21px; background: #b99a5e; }
+
+/* Hanging ornaments add a little festive detail to the quiet side of the form. */
+.janasiri-christmas-hanging-ornaments {
+  position: absolute;
+  z-index: 0;
+  top: 22px;
+  right: 26px;
+  width: 116px;
+  height: 164px;
+  pointer-events: none;
+  opacity: 0.74;
+}
+.janasiri-christmas-hanging-ornaments .hanging-ornament {
+  position: absolute;
+  top: 0;
+  display: block;
+  width: 27px;
+  height: 27px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  box-shadow: inset -5px -5px 8px rgba(0, 0, 0, 0.12), 0 5px 12px rgba(78, 58, 35, 0.12);
+  animation: janasiri-ornament-float 7s ease-in-out infinite;
+}
+.janasiri-christmas-hanging-ornaments .hanging-ornament::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 1px;
+  height: 46px;
+  background: linear-gradient(rgba(155, 132, 85, 0.12), rgba(155, 132, 85, 0.68));
+  content: "";
+}
+.janasiri-christmas-hanging-ornaments .hanging-ornament::after {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 5px;
+  border: 1px solid #ad925e;
+  border-radius: 3px 3px 0 0;
+  content: "";
+  transform: translateX(-50%);
+}
+.janasiri-christmas-hanging-ornaments .ornament-one {
+  top: 48px;
+  right: 18px;
+  background: radial-gradient(circle at 32% 28%, #eab9a4 0 7%, #bf6650 32%, #963e35 100%);
+}
+.janasiri-christmas-hanging-ornaments .ornament-two {
+  top: 5px;
+  right: 72px;
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(circle at 32% 28%, #fff0bf 0 7%, #dfc27e 36%, #b28e4f 100%);
+  animation-delay: -2.5s;
+}
+.janasiri-christmas-hanging-ornaments .hanging-star {
+  position: absolute;
+  top: 103px;
+  right: 73px;
+  color: #c5a15d;
+  font-size: 18px;
+  text-shadow: 0 0 8px rgba(197, 161, 93, 0.38);
+  animation: janasiri-sparkle 3s ease-in-out infinite;
+}
+
+/* Preserve the original Janasiri red sign-in button; animate only a soft light sweep. */
+.janasiri-login .janasiri-christmas-submit {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #b9573d;
+  box-shadow: 0 10px 22px rgba(185, 87, 61, 0.19);
+}
+.janasiri-login .janasiri-christmas-submit:hover {
+  background: #a94c34;
+  box-shadow: 0 14px 26px rgba(185, 87, 61, 0.24);
+}
+.janasiri-login .janasiri-christmas-submit::after {
+  position: absolute;
+  z-index: -1;
+  top: -40%;
+  bottom: -40%;
+  left: -55%;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  content: "";
+  pointer-events: none;
+  transform: skewX(-18deg);
+  transition: left 750ms ease;
+}
+.janasiri-login .janasiri-christmas-submit:hover::after {
+  left: 125%;
+}
+
+@media (max-width: 1023px) {
+  .janasiri-christmas-garland,
+  .janasiri-christmas-tree {
+    display: none;
+  }
+  .janasiri-christmas-hanging-ornaments {
+    top: 8px;
+    right: 8px;
+    transform: scale(0.76);
+    transform-origin: top right;
+    opacity: 0.52;
+  }
+}
+
+@media (max-width: 640px) {
+  .janasiri-christmas-hanging-ornaments {
+    opacity: 0.38;
+    transform: scale(0.62);
+  }
+  .janasiri-christmas-lights {
+    height: 18px;
+  }
+  .janasiri-christmas-lights span {
+    height: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .janasiri-christmas-garland *,
+  .janasiri-christmas-tree *,
+  .janasiri-christmas-hanging-ornaments *,
+  .janasiri-login .janasiri-christmas-submit::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
