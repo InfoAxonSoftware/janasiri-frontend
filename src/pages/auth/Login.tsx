@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import './Login.css';
+import { NewYearConfetti, NewYearFireworks, NewYearGreeting, showNewYear } from './NewYearDecor';
 
 const roleRoutes: Record<string, string> = {
   SuperAdmin: '/admin',
@@ -71,6 +72,8 @@ export default function Login() {
     <main className="janasiri-login relative min-h-screen overflow-x-hidden bg-[#f7f5f0] text-[#242923] selection:bg-[#c15b3e]/20 lg:h-screen lg:min-h-0 lg:overflow-hidden">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_78%_10%,rgba(193,91,62,0.07),transparent_26%),radial-gradient(circle_at_10%_88%,rgba(105,120,88,0.07),transparent_30%)]" />
 
+      {showNewYear() && <NewYearConfetti />}
+
       <div className="janasiri-login-grid relative grid min-h-screen w-full min-w-0 lg:h-full lg:min-h-0 lg:grid-cols-[1.05fr_0.95fr]">
         {/* Janasiri brand and company information */}
         <section className="janasiri-login-brand relative hidden min-h-0 overflow-hidden bg-[#222a23] px-8 py-7 text-[#f7f4ed] lg:flex lg:h-full lg:flex-col xl:px-11 2xl:px-14">
@@ -79,6 +82,8 @@ export default function Login() {
           <div className="pointer-events-none absolute -right-20 top-40 h-[20rem] w-[20rem] rounded-full border border-[#d77c60]/20" />
           <div className="pointer-events-none absolute -bottom-48 -left-36 h-[30rem] w-[30rem] rounded-full bg-[#b94f35]/15 blur-3xl" />
           <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(#f7f4ed 0.7px, transparent 0.7px)', backgroundSize: '22px 22px' }} />
+
+          {showNewYear() && <NewYearFireworks />}
 
           <header className="relative z-10 flex shrink-0 items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
@@ -141,6 +146,8 @@ export default function Login() {
                 <p className="whitespace-nowrap text-[13px] font-bold leading-tight tracking-[-0.025em] text-[#252b24] min-[375px]:text-[15px] sm:text-[17px]">Janasiri Distributors (Pvt) Ltd</p>
               </div>
             </div>
+
+            {showNewYear() && <NewYearGreeting />}
 
             <div className="janasiri-login-signin-heading mb-6">
               <h2 className="text-[2.45rem] font-semibold leading-[1.06] tracking-[-0.055em] text-[#242923] sm:text-[2.7rem]">
